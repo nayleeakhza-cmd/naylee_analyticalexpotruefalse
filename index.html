@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assessment: Analytical Exposition Text (Advanced)</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --blue: #2b6cb0;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #166534;
+      --danger: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .header {
+      background: var(--navy); color: #fff; padding: 24px 28px;
+      border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .header p { margin: 0; color: #dbeafe; font-size: 0.95rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-left: 5px solid var(--blue); border-radius: 8px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .student-info {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      border-left-color: var(--navy);
+    }
+    @media (max-width: 600px) { .student-info { grid-template-columns: 1fr; } }
+    label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 5px; }
+    input[type="text"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.95rem;
+    }
+    .q-meta { font-size: 0.85rem; color: var(--blue); font-weight: 600; margin-bottom: 8px; }
+    .passage {
+      background: #f8fafc; border-left: 3px solid #94a3b8;
+      padding: 10px 14px; margin: 10px 0; font-style: italic;
+      color: var(--muted); font-size: 0.94rem; white-space: pre-line;
+    }
+    .statement { font-weight: 500; margin: 10px 0 14px; }
+    .options { display: flex; gap: 16px; }
+    .option-btn {
+      flex: 1; display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px;
+      cursor: pointer; transition: 0.2s; font-weight: 600;
+    }
+    .option-btn:hover { background: #eff6ff; border-color: var(--blue); }
+    .submit-btn {
+      width: 100%; padding: 14px; background: var(--navy); color: #fff;
+      border: none; border-radius: 8px; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; margin-top: 10px; transition: 0.2s;
+    }
+    .submit-btn:hover { background: var(--blue); }
+    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .result-box {
+      display: none; background: #ecfdf5; border: 1px solid #6ee7b7;
+      border-radius: 8px; padding: 20px; margin-top: 20px;
+    }
+    .result-box.error { background: #fef2f2; border-color: #fca5a5; }
+    .rationale {
+      display: none; margin-top: 12px; padding: 10px 12px;
+      border-radius: 6px; font-size: 0.9rem; background: #f1f5f9;
+    }
+    .correct-tag { color: var(--success); font-weight: 700; }
+    .wrong-tag { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ASSESSMENT: ANALYTICAL EXPOSITION TEXT</h1>
+      <p>Advanced Conceptual Comprehension • True / False Format • 10 Items</p>
+    </div>
+
+    <form id="quizForm">
+      <div class="card student-info">
+        <div>
+          <label for="studentName">Nama Lengkap Siswa *</label>
+          <input type="text" id="studentName" name="studentName" required placeholder="Contoh: Ahmad Fauzan" />
+        </div>
+        <div>
+          <label for="studentClass">Kelas *</label>
+          <input type="text" id="studentClass" name="studentClass" required placeholder="Contoh: XI MIPA 2" />
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        Kirim Jawaban & Kirim Nilai ke Email Guru
+      </button>
+    </form>
+
+    <div id="resultBox" class="result-box"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI PENGIRIMAN EMAIL (Gunakan FormSubmit / Formspree)
+    // =========================================================================
+    const TEACHER_EMAIL = "zaenahsuad37@guru.sma.belajar.id";
+    // Endpoint FormSubmit langsung mengirim ke email guru tanpa perlu daftar akun:
+    const FORM_ENDPOINT = `https://formsubmit.co/ajax/${TEACHER_EMAIL}`;
+
+    const questions = [
+      {
+        num: 1,
+        focus: "Social Function & Rhetorical Distinction (Analytical vs. Hortatory)",
+        passage: "",
+        statement: "Unlike a Hortatory Exposition that culminates in an explicit recommendation or call to action ('should/must do'), an Analytical Exposition fulfills its social function solely by persuading the audience that a particular phenomenon or thesis is logically valid and worthy of attention.",
+        answer: "TRUE",
+        rationale: "Fungsi sosial Analytical Exposition adalah meyakinkan pembaca bahwa suatu isu valid secara logis (persuading that something is the case), sehingga ditutup dengan Reiteration, bukan ajakan bertindak (Recommendation)."
+      },
+      {
+        num: 2,
+        focus: "Thesis Construction & Concession Analysis",
+        passage: "“Proponents of universal basic income (UBI) frequently cite small-scale pilot programs as definitive proof of its macroeconomic viability. Yet, extrapolating localized, temporary cash transfers to a permanent national policy ignores systemic inflationary pressures and labor market distortions that only manifest at scale. Consequently, while UBI alleviates short-term poverty in controlled trials, its wholesale adoption remains economically precarious.”",
+        statement: "The author constructs the Thesis by completely denying that universal basic income has any positive effects, even in small-scale trials.",
+        answer: "FALSE",
+        rationale: "Penulis mengakui manfaat jangka pendek UBI dalam uji coba terbatas ('while UBI alleviates short-term poverty in controlled trials') sebagai bentuk konsesi retoris sebelum menegaskan tesis utamanya."
+      },
+      {
+        num: 3,
+        focus: "Generic Structure: Identifying Reiteration Function",
+        passage: "“Ultimately, transitioning to nuclear fission alongside renewables is not an ideological preference but a thermodynamic and grid-reliability imperative. Intermittent energy sources alone cannot sustain baseload industrial demand without prohibitive battery storage costs. Thus, rejecting nuclear power on outdated safety perceptions undermines the very decarbonization goals environmental advocates claim to champion.”",
+        statement: "This paragraph functions effectively as the Reiteration of an Analytical Exposition because it synthesizes the logical necessity of the thesis without shifting into a direct imperative command.",
+        answer: "TRUE",
+        rationale: "Paragraf ini menggunakan penanda simpulan ('Ultimately', 'Thus') untuk merangkum kembali posisi tesis tanpa memberikan perintah langsung kepada pembaca."
+      },
+      {
+        num: 4,
+        focus: "Lexicogrammatical Features: Epistemic Modality & Evaluative Adverbs",
+        passage: "“Unregulated deployment of generative AI in academic publishing ostensibly accelerates literature synthesis, albeit at the severe cost of propagating fabricated citations and epistemological homogenization.”",
+        statement: "The author’s use of the adverb ‘ostensibly’ signals strong epistemic endorsement, indicating that generative AI reliably and genuinely improves academic literature synthesis.",
+        answer: "FALSE",
+        rationale: "Kata 'ostensibly' bermakna 'tampaknya/seolah-olah', yang menandai skeptisisme penulis terhadap klaim percepatan sintesis literatur."
+      },
+      {
+        num: 5,
+        focus: "Argumentation Strategy: Counter-Argument & Rebuttal",
+        passage: "“Critics contend that carbon taxes disproportionately burden low-income households. This distributional inequity, however, is not an inherent flaw of carbon pricing itself, but rather a consequence of how tax revenues are allocated. When structured as a fee-and-dividend model—returning collected revenue equally to citizens—carbon pricing becomes progressive, leaving the bottom quintile financially better off.”",
+        statement: "The author strengthens the argument by refuting the counter-argument through a conceptual distinction between the core mechanism of carbon pricing and the policy choice of revenue allocation.",
+        answer: "TRUE",
+        rationale: "Penulis membantah kritik dengan membedakan mekanisme penetapan harga karbon itu sendiri dari keputusan kebijakan alokasi pendapatannya."
+      },
+      {
+        num: 6,
+        focus: "Grammatical Metaphor: Nominalization in Academic Register",
+        passage: "“The rapid commodification of personal data systematically undermines individual autonomy in algorithmic ecosystems.”",
+        statement: "Transforming processes or qualities into abstract noun phrases—such as using ‘commodification’ instead of ‘turning data into commodities’—is a grammatical feature known as nominalization that elevates objectivity and lexical density in Analytical Exposition texts.",
+        answer: "TRUE",
+        rationale: "Nominalisasi mengubah verba/adjektiva menjadi nomina abstrak ('commodification', 'autonomy') untuk membangun kepadatan leksikal dan nada akademis-objektif."
+      },
+      {
+        num: 7,
+        focus: "Implicit Premise & Warrant Analysis",
+        passage: "“Standardized testing persists in university admissions largely due to administrative convenience rather than predictive validity. Longitudinal studies consistently demonstrate that high school grade point averages correlate far more strongly with college graduation rates than single-sitting exam scores. Furthermore, test-prep industries artificially inflate scores for affluent applicants, transforming an ostensibly meritocratic metric into a proxy for socioeconomic status.”",
+        statement: "The author’s second argument relies on the implicit warrant that a legitimate university admissions metric ought to measure genuine academic potential rather than socioeconomic privilege.",
+        answer: "TRUE",
+        rationale: "Kritik bahwa tes terstandar menjadi 'proxy for socioeconomic status' bertumpu pada premis tersirat bahwa seleksi universitas seharusnya mengukur potensi akademik murni."
+      },
+      {
+        num: 8,
+        focus: "Cohesive Devices: Anaphoric Summary Nouns",
+        passage: "“Deforestation in tropical peatlands releases disproportionately vast quantities of greenhouse gases compared to mineral-soil forests. When drained for agriculture, waterlogged peat oxidizes rapidly, transforming a millennia-old carbon sink into an acute emissions source. Such biogeochemical feedback loops accelerate global warming far beyond initial land-use projections.”",
+        statement: "In this excerpt, the cohesive noun phrase ‘Such biogeochemical feedback loops’ operates cataphorically to introduce new empirical evidence that will only be explained in the subsequent paragraph.",
+        answer: "FALSE",
+        rationale: "Frasa 'Such biogeochemical feedback loops' beroperasi secara anaforis (merujuk kembali pada proses oksidasi gambut yang dijelaskan sebelumnya), bukan kataforis."
+      },
+      {
+        num: 9,
+        focus: "Discourse Markers & Macro-Structural Coherence",
+        passage: "(1) Moreover, reliance on proprietary software locks public institutions into perpetual licensing fees, diverting funds from core educational infrastructure.\n(2) Adopting open-source software in public education is therefore not merely a cost-cutting tactic, but a strategic investment in digital sovereignty.\n(3) Proprietary vendor lock-in poses a significant threat to the financial and pedagogical autonomy of public schools.\n(4) First, closed-source ecosystems restrict educators from inspecting or adapting digital tools to local curricular needs.",
+        statement: "Arranging the sentences in the sequence 3 – 1 – 4 – 2 establishes proper discourse coherence for an Analytical Exposition paragraph.",
+        answer: "FALSE",
+        rationale: "Urutan 3 – 1 – 4 – 2 salah karena menempatkan 'Moreover' (kalimat 1) sebelum poin pertama 'First' (kalimat 4). Urutan yang benar adalah 3 – 4 – 1 – 2."
+      },
+      {
+        num: 10,
+        focus: "Authorial Stance, Tone & Evaluative Lexis",
+        passage: "“Corporate commitments to ‘net-zero’ emissions frequently rely on dubious forestry offsets rather than direct operational decarbonization. Purchasing cheap carbon credits allows high-emitting firms to project environmental stewardship while continuing business-as-usual extraction. Because forest offsets are vulnerable to wildfires and permanence reversals, equating them with immediate fossil-fuel reductions creates a dangerous accounting illusion.”",
+        statement: "The author maintains a strictly neutral, non-evaluative expository stance that treats forestry carbon offsets and direct operational decarbonization as equally reliable climate strategies.",
+        answer: "FALSE",
+        rationale: "Leksis evaluatif kritis seperti 'dubious', 'business-as-usual extraction', dan 'dangerous accounting illusion' menunjukkan sikap penulis yang menolak penyetaraan tersebut."
+      }
+    ];
+
+    const container = document.getElementById("questionsContainer");
+
+    questions.forEach((q) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="q-meta">Question ${q.num} • [${q.focus}]</div>
+        ${q.passage ? `<div class="passage">${q.passage}</div>` : ""}
+        <div class="statement"><strong>Statement:</strong> ${q.statement}</div>
+        <div class="options">
+          <label class="option-btn">
+            <input type="radio" name="q${q.num}" value="TRUE" required /> TRUE
+          </label>
+          <label class="option-btn">
+            <input type="radio" name="q${q.num}" value="FALSE" required /> FALSE
+          </label>
+        </div>
+        <div class="rationale" id="rat-${q.num}"></div>
+      `;
+      container.appendChild(card);
+    });
+
+    document.getElementById("quizForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitBtn");
+      const resultBox = document.getElementById("resultBox");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menghitung & Mengirim Hasil ke Email Guru...";
+
+      const studentName = document.getElementById("studentName").value.trim();
+      const studentClass = document.getElementById("studentClass").value.trim();
+
+      let score = 0;
+      let detailLines = [];
+
+      questions.forEach((q) => {
+        const selected = document.querySelector(`input[name="q${q.num}"]:checked`).value;
+        const isCorrect = selected === q.answer;
+        if (isCorrect) score += 10;
+
+        detailLines.push(
+          `Soal ${q.num}: Jawaban Siswa = ${selected} | Kunci = ${q.answer} (${isCorrect ? "BENAR" : "SALAH"})`
+        );
+
+        const ratDiv = document.getElementById(`rat-${q.num}`);
+        ratDiv.style.display = "block";
+        ratDiv.innerHTML = `
+          <span class="${isCorrect ? "correct-tag" : "wrong-tag"}">
+            ${isCorrect ? "✓ BENAR (+10)" : `✗ SALAH (Kunci: ${q.answer})`}
+          </span><br/>
+          <strong>Pembahasan:</strong> ${q.rationale}
+        `;
+      });
+
+      const payload = {
+        _subject: `Hasil Kuis Analytical Exposition - ${studentName} (${studentClass}) - Skor: ${score}/100`,
+        _template: "table",
+        Nama_Siswa: studentName,
+        Kelas: studentClass,
+        Skor_Akhir: `${score} / 100`,
+        Waktu_Pengerjaan: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
+        Rincian_Jawaban: detailLines.join("\n")
+      };
+
+      try {
+        const response = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        resultBox.style.display = "block";
+        if (response.ok) {
+          resultBox.classList.remove("error");
+          resultBox.innerHTML = `
+            <h3 style="margin-top:0; color:#166534;">Hasil Berhasil Dikirim!</h3>
+            <p><strong>Nama:</strong> ${studentName} (${studentClass})</p>
+            <p><strong>Skor Anda:</strong> <span style="font-size:1.3rem; font-weight:700;">${score} / 100</span></p>
+            <p style="margin-bottom:0;">Laporan nilai dan rincian jawaban telah dikirimkan ke email guru (<strong>${TEACHER_EMAIL}</strong>). Silakan tinjau pembahasan pada setiap soal di atas.</p>
+          `;
+        } else {
+          throw new Error("Gagal mengirim via FormSubmit");
+        }
+      } catch (err) {
+        resultBox.style.display = "block";
+        resultBox.classList.add("error");
+        resultBox.innerHTML = `
+          <h3 style="margin-top:0; color:#991b1b;">Skor Anda: ${score} / 100 (Pengiriman Otomatis Tertunda)</h3>
+          <p>Sistem email memerlukan aktivasi pertama kali pada alamat <strong>${TEACHER_EMAIL}</strong>, atau koneksi sedang diblokir.</p>
+          <p><a href="mailto:${TEACHER_EMAIL}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(detailLines.join('\n'))}" style="font-weight:bold; color:#1b365d;">Klik di sini untuk mengirim hasil secara manual melalui aplikasi Email Anda</a>.</p>
+        `;
+      } finally {
+        submitBtn.textContent = "Jawaban Telah Dikirim";
+      }
+    });
+  </script>
+</body>
+</html>
